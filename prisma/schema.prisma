@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  COMPLETED
+  IN_PROGRESS
+  PLANNED
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  EDITOR
+}
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  passwordHash String
+  role         AdminRole      @default(EDITOR)
+  refreshTokens RefreshToken[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model RefreshToken {
+  id          String    @id @default(cuid())
+  tokenHash   String
+  userId      String
+  user        AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  createdAt   DateTime  @default(now())
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  projects    Project[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Tag {
+  id        String       @id @default(cuid())
+  name      String       @unique
+  slug      String       @unique
+  projects  ProjectTag[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Project {
+  id                String       @id @default(cuid())
+  title             String
+  slug              String       @unique
+  shortDescription  String
+  fullDescription   String
+  websiteUrl        String?
+  githubUrl         String?
+  caseStudyUrl      String?
+  liveDemoUrl       String?
+  businessName      String?
+  serviceType       String?
+  priceRange        String?
+  status            ProjectStatus @default(COMPLETED)
+  isFeatured        Boolean      @default(false)
+  isPublished       Boolean      @default(true)
+  displayOrder      Int          @default(0)
+  accentColor       String?      @default("#2f6bff")
+  thumbnailUrl      String?
+  galleryImages     String[]
+  techStack         String[]
+  buttonPrimaryLabel String?     @default("Visit Website")
+  buttonSecondaryLabel String?   @default("View Case Study")
+  notes             String?
+  clientName        String?
+  categoryId        String?
+  category          Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags              ProjectTag[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+model ProjectTag {
+  projectId String
+  tagId     String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, tagId])
+}
+
+model Testimonial {
+  id         String   @id @default(cuid())
+  name       String
+  role       String
+  company    String?
+  message    String
+  avatarUrl  String?
+  rating     Int      @default(5)
+  isVisible  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Service {
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  icon         String?
+  displayOrder Int      @default(0)
+  isVisible    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model HomepageContent {
+  id                 String   @id @default(cuid())
+  heroTitle          String
+  heroSubtitle       String
+  heroDescription    String
+  heroPrimaryCta     String
+  heroSecondaryCta   String
+  aboutTitle         String
+  aboutDescription   String
+  contactEmail       String
+  contactPhone       String?
+  contactLocation    String?
+  whatsappLink       String?
+  telegramLink       String?
+  instagramLink      String?
+  linkedinLink       String?
+  githubLink         String?
+  availabilityBadge  String?  @default("Open for work")
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}
